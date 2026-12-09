@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Flow 提词">
+  <meta name="theme-color" content="#FAF9F5">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23FAF9F5'/%3E%3Cpath d='M14 3.5C14.7 9 15.7 11.6 14 14C12.3 11.6 13.3 9 14 3.5Z' fill='%23D97757'/%3E%3Cpath d='M14 24.5C13.3 19 12.3 16.4 14 14C15.7 16.4 14.7 19 14 24.5Z' fill='%23D97757'/%3E%3Cpath d='M3.5 14C9 13.3 11.6 12.3 14 14C11.6 15.7 9 14.7 3.5 14Z' fill='%23D97757'/%3E%3Cpath d='M24.5 14C19 14.7 16.4 15.7 14 14C16.4 12.3 19 13.3 24.5 14Z' fill='%23D97757'/%3E%3Cpath d='M6.5 6.5C10.6 9.8 12.4 11.8 14 14C11.8 12.4 9.8 10.6 6.5 6.5Z' fill='%23D97757' opacity='.85'/%3E%3Cpath d='M21.5 21.5C17.4 18.2 15.6 16.2 14 14C16.2 15.6 18.2 17.4 21.5 21.5Z' fill='%23D97757' opacity='.85'/%3E%3Cpath d='M21.5 6.5C18.2 10.6 16.2 12.4 14 14C15.6 11.8 17.4 9.8 21.5 6.5Z' fill='%23D97757' opacity='.85'/%3E%3Cpath d='M6.5 21.5C9.8 17.4 11.8 15.6 14 14C12.4 16.2 10.6 18.2 6.5 21.5Z' fill='%23D97757' opacity='.85'/%3E%3Ccircle cx='14' cy='14' r='2.2' fill='%23D97757'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Flow 提词 — 沉静而流畅的演说工作台</title>
+
+  <!-- Material Symbols & Humanistic Editorial Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Claude Humanistic Minimalist Design Tokens -->
+  <script id="tailwind-config">
+    try {
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              // Core Warm Paper & Charcoal Ink Palette (Claude-inspired)
+              "clay": {
+                DEFAULT: "#D97757",
+                hover: "#C15F3C",
+                deep: "#A84E30",
+                soft: "#F6E8E1",
+                tint: "#FAF0EB",
+                border: "#E8C3B3"
+              },
+              "paper": {
+                canvas: "#FAF9F5",
+                surface: "#FFFFFF",
+                recessed: "#F2EFE9",
+                hover: "#EBE7DF",
+                hairline: "#E6E1D6",
+                strong: "#D5CEC0"
+              },
+              "ink": {
+                DEFAULT: "#1F1E1D",
+                secondary: "#5C5852",
+                muted: "#8C867C",
+                faint: "#B5AFA4"
+              },
+              "obsidian": {
+                DEFAULT: "#141413",
+                surface: "#1F1E1C",
+                border: "#34322E",
+                text: "#F4F2EC"
+              },
+              // Semantic aliases for compatibility
+              "primary": "#D97757",
+              "primary-container": "#C15F3C",
+              "on-primary": "#FFFFFF",
+              "background": "#FAF9F5",
+              "on-background": "#1F1E1D",
+              "surface": "#FAF9F5",
+              "on-surface": "#1F1E1D",
+              "on-surface-variant": "#5C5852",
+              "surface-container-lowest": "#FFFFFF",
+              "surface-container-low": "#F7F5EF",
+              "surface-container": "#F2EFE9",
+              "surface-container-high": "#EAE6DD",
+              "surface-container-highest": "#E3DED4",
+              "outline": "#8C867C",
+              "outline-variant": "#DFD9CD",
+              "error": "#B5453A"
+            },
+            fontFamily: {
+              serif: ['"Newsreader"', '"Noto Serif SC"', '"Songti SC"', 'Georgia', 'serif'],
+              sans: ['"Inter"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace']
+            },
+            boxShadow: {
+              "paper": "0 1px 2px rgba(31, 30, 29, 0.03), 0 6px 20px -10px rgba(31, 30, 29, 0.06)",
+              "paper-hover": "0 2px 6px rgba(31, 30, 29, 0.04), 0 12px 28px -12px rgba(31, 30, 29, 0.10)",
+              "float": "0 12px 32px -8px rgba(31, 30, 29, 0.14), 0 2px 6px rgba(31, 30, 29, 0.04)",
+              "clay": "0 1px 2px rgba(168, 78, 48, 0.18), 0 8px 20px -8px rgba(217, 119, 87, 0.42)"
+            },
+            spacing: {
+              "gutter": "20px",
+              "reading-margin": "40px"
+            }
+          }
+        }
+      };
+    } catch (_e) {}
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background-color: #FAF9F5;
+      color: #1F1E1D;
+      font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+    }
+
+    /* Subtle warm paper grain overlay */
+    .paper-texture {
+      background-image: radial-gradient(rgba(31, 30, 29, 0.028) 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    /* Custom warm scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DDD7CA;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C4BCAC;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Accessible warm terracotta keyboard focus */
+    :focus-visible {
+      outline: 2px solid #D97757;
+      outline-offset: 2px;
+    }
+
+    /* Tactile Terracotta Range Slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 5px;
+      cursor: pointer;
+      background: #E5DFD3;
+      border-radius: 9999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #D97757;
+      border: 2.5px solid #FFFFFF;
+      cursor: pointer;
+      margin-top: -7.5px;
+      box-shadow: 0 1px 4px rgba(31, 30, 29, 0.22);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      background: #C15F3C;
+      transform: scale(1.08);
+    }
+
+    /* Warm Toggle Switch */
+    .toggle-label {
+      width: 46px;
+      height: 26px;
+      background-color: #D8D2C5;
+      border-radius: 9999px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      display: block;
+    }
+    .toggle-label:after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(31, 30, 29, 0.16);
+      transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #D97757;
+    }
+    .toggle-checkbox:checked + .toggle-label:after {
+      transform: translateX(20px);
+    }
+
+    /* Editorial Card Transition */
+    .editorial-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.25s ease,
+                  background-color 0.25s ease;
+    }
+    .editorial-card:hover {
+      transform: translateY(-2px);
+      border-color: #D4CBB9;
+      box-shadow: 0 2px 6px rgba(31, 30, 29, 0.04), 0 12px 28px -12px rgba(31, 30, 29, 0.10);
+    }
+
+    /* Gentle organic float for hand-drawn illustrations */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .hand-drawn-float {
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes subtleSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spark-hover:hover .spark-glyph {
+      transform: rotate(22deg) scale(1.05);
+    }
+    .spark-glyph {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Teleprompter Mirror Class */
+    .prompter-mirror {
+      transform: scaleX(-1);
+    }
+
+    /* Preview notebook ruling lines */
+    .preview-notebook-bg {
+      background-image: radial-gradient(rgba(140, 134, 124, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .hand-drawn-float {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* iOS Safe Area & Standalone App Adaptation */
+    @supports (padding-top: env(safe-area-inset-top)) {
+      @media (max-width: 768px) {
+        header.fixed {
+          padding-top: env(safe-area-inset-top) !important;
+          height: calc(3.75rem + env(safe-area-inset-top)) !important;
+        }
+        .view-section {
+          padding-top: calc(3.75rem + env(safe-area-inset-top)) !important;
+        }
+      }
+    }
+
+    #prompter-view {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    #prompter-controls {
+      bottom: calc(2rem + env(safe-area-inset-bottom)) !important;
+    }
+  </style>
+</head>
+<body class="bg-paper-canvas text-ink selection:bg-clay-soft selection:text-clay-deep relative overflow-x-hidden">
+
+  <!-- ========================================== -->
+  <!-- 1. 提词台首页 (Library View) -->
+  <!-- ========================================== -->
+  <div id="library-view" class="view-section min-h-screen flex flex-col pb-24 md:pb-16 pt-[60px] md:pt-[72px]">
+    <!-- Top Header (Mobile & Tablet) -->
+    <header class="fixed top-0 left-0 w-full z-40 bg-paper-canvas/90 backdrop-blur-md md:hidden border-b border-paper-hairline">
+      <div class="flex justify-between items-center w-full px-5 h-[60px]">
+        <a href="#" class="nav-lib-btn flex items-center gap-2.5">
+          <!-- Hand-drawn Terracotta Spark Mark -->
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2.5C14.7 8.4 15.8 11.4 14 14C12.2 11.4 13.3 8.4 14 2.5Z" fill="#D97757"/>
+            <path d="M14 25.5C13.3 19.6 12.2 16.6 14 14C15.8 16.6 14.7 19.6 14 25.5Z" fill="#D97757"/>
+            <path d="M2.5 14C8.4 13.3 11.4 12.2 14 14C11.4 15.8 8.4 14.7 2.5 14Z" fill="#D97757"/>
+            <path d="M25.5 14C19.6 14.7 16.6 15.8 14 14C16.6 12.2 19.6 13.3 25.5 14Z" fill="#D97757"/>
+            <path d="M5.8 5.8C10.2 9.4 12.3 11.5 14 14C11.5 12.3 9.4 10.2 5.8 5.8Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.2 22.2C17.8 18.6 15.7 16.5 14 14C16.5 15.7 18.6 17.8 22.2 22.2Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.2 5.8C18.6 10.2 16.5 12.3 14 14C15.7 11.5 17.8 9.4 22.2 5.8Z" fill="#D97757" opacity="0.85"/>
+            <path d="M5.8 22.2C9.4 17.8 11.5 15.7 14 14C12.3 16.5 10.2 18.6 5.8 22.2Z" fill="#D97757" opacity="0.85"/>
+            <circle cx="14" cy="14" r="2.2" fill="#D97757"/>
+          </svg>
+          <span class="font-serif text-[19px] font-semibold text-ink tracking-tight">Flow 提词</span>
+        </a>
+        <button class="btn-create-script inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-clay text-white text-xs font-medium active:scale-95 transition-transform">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>新建</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Header (Desktop) -->
+    <header class="hidden md:flex fixed top-0 left-0 w-full z-40 bg-paper-canvas/90 backdrop-blur-md border-b border-paper-hairline">
+      <div class="flex justify-between items-center w-full px-8 h-[72px] max-w-6xl mx-auto">
+        <!-- Brand Identity -->
+        <a href="#" class="nav-lib-btn spark-hover flex items-center gap-3 group">
+          <svg class="spark-glyph" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2C14.8 8.5 15.9 11.2 14 14C12.1 11.2 13.2 8.5 14 2Z" fill="#D97757"/>
+            <path d="M14 26C13.2 19.5 12.1 16.8 14 14C15.9 16.8 14.8 19.5 14 26Z" fill="#D97757"/>
+            <path d="M2 14C8.5 13.2 11.2 12.1 14 14C11.2 15.9 8.5 14.8 2 14Z" fill="#D97757"/>
+            <path d="M26 14C19.5 14.8 16.8 15.9 14 14C16.8 12.1 19.5 13.2 26 14Z" fill="#D97757"/>
+            <path d="M5.5 5.5C10.3 9.3 12.2 11.6 14 14C11.6 12.2 9.3 10.3 5.5 5.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.5 22.5C17.7 18.7 15.8 16.4 14 14C16.4 15.8 18.7 17.7 22.5 22.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.5 5.5C18.7 10.3 16.4 12.2 14 14C15.8 11.6 17.7 9.3 22.5 5.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M5.5 22.5C9.3 17.7 11.6 15.8 14 14C12.2 16.4 10.3 18.7 5.5 22.5Z" fill="#D97757" opacity="0.85"/>
+            <circle cx="14" cy="14" r="2.3" fill="#D97757"/>
+          </svg>
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif text-[21px] font-semibold text-ink tracking-tight">Flow 提词</span>
+            <span class="text-[11px] font-medium text-ink-muted tracking-wide">演说工作台</span>
+          </div>
+        </a>
+
+        <!-- Quiet Segmented Navigation -->
+        <nav class="flex items-center p-1 bg-paper-recessed rounded-full border border-paper-hairline" aria-label="主导航">
+          <a href="#" class="nav-lib-btn px-4 py-1.5 rounded-full text-sm font-medium bg-paper-surface text-ink shadow-sm flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+            <span>提词台</span>
+          </a>
+          <a href="#" class="nav-settings-btn px-4 py-1.5 rounded-full text-sm font-medium text-ink-secondary hover:text-ink flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[17px]">tune</span>
+            <span>偏好设置</span>
+          </a>
+        </nav>
+
+        <!-- Primary Create Action -->
+        <div class="flex items-center">
+          <button class="btn-create-script bg-ink hover:bg-[#33312E] active:scale-[0.98] text-paper-canvas text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+            <span>新建文稿</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Editorial Content -->
+    <main class="w-full max-w-6xl mx-auto px-5 md:px-8 pt-6 md:pt-10 flex-grow">
+      <!-- Warm Humanistic Greeting Banner -->
+      <section class="mb-7 md:mb-9 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-3 mb-1.5">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+              <path d="M14 2.5C14.7 8.4 15.8 11.4 14 14C12.2 11.4 13.3 8.4 14 2.5Z" fill="#D97757"/>
+              <path d="M14 25.5C13.3 19.6 12.2 16.6 14 14C15.8 16.6 14.7 19.6 14 25.5Z" fill="#D97757"/>
+              <path d="M2.5 14C8.4 13.3 11.4 12.2 14 14C11.4 15.8 8.4 14.7 2.5 14Z" fill="#D97757"/>
+              <path d="M25.5 14C19.6 14.7 16.6 15.8 14 14C16.6 12.2 19.6 13.3 25.5 14Z" fill="#D97757"/>
+              <path d="M5.8 5.8C10.2 9.4 12.3 11.5 14 14C11.5 12.3 9.4 10.2 5.8 5.8Z" fill="#D97757" opacity="0.8"/>
+              <path d="M22.2 22.2C17.8 18.6 15.7 16.5 14 14C16.5 15.7 18.6 17.8 22.2 22.2Z" fill="#D97757" opacity="0.8"/>
+              <path d="M22.2 5.8C18.6 10.2 16.5 12.3 14 14C15.7 11.5 17.8 9.4 22.2 5.8Z" fill="#D97757" opacity="0.8"/>
+              <path d="M5.8 22.2C9.4 17.8 11.5 15.7 14 14C12.3 16.5 10.2 18.6 5.8 22.2Z" fill="#D97757" opacity="0.8"/>
+            </svg>
+            <h1 id="greeting-headline" class="font-serif text-[26px] md:text-[34px] font-medium text-ink tracking-tight leading-tight">
+              你好，准备好开讲了吗？
+            </h1>
+          </div>
+          <p class="text-sm text-ink-secondary pl-[38px]">
+            从容整理你的思路，让每一次表达都自然流畅。
+          </p>
+        </div>
+        <div id="library-summary-meta" class="hidden sm:flex items-center gap-3 text-xs text-ink-muted pl-[30px] sm:pl-0">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- HERO: Featured Reading Desk with Hand-Drawn Editorial Illustration -->
+      <section id="hero-station" class="mb-10 md:mb-12">
+        <!-- Populated dynamically in app.js -->
+      </section>
+
+      <!-- DECK SECTION: Script Library -->
+      <section>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-paper-hairline">
+          <div class="flex items-center gap-3">
+            <h2 class="font-serif text-xl md:text-[22px] font-medium text-ink tracking-tight">全部文稿</h2>
+            <span id="scripts-counter" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-paper-recessed text-ink-secondary border border-paper-hairline">0 篇</span>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div class="relative sm:w-64">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted text-[18px]">search</span>
+              <input id="search-input" aria-label="搜索文稿标题或正文" class="w-full bg-paper-surface border border-paper-hairline rounded-xl py-2 pl-10 pr-3.5 text-ink text-sm focus:outline-none focus:border-clay focus:ring-2 focus:ring-clay/15 transition-all placeholder:text-ink-muted" placeholder="搜索文稿标题或正文..." type="text">
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="filter-container">
+              <!-- Filter pills injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Script Cards Grid -->
+        <div id="script-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pb-10">
+          <!-- Cards injected dynamically -->
+        </div>
+      </section>
+    </main>
+
+    <!-- BottomNavBar (Mobile Only) -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-5 py-2.5 bg-paper-canvas/95 backdrop-blur-md border-t border-paper-hairline pb-[calc(0.65rem+env(safe-area-inset-bottom))]">
+      <a href="#" class="nav-lib-btn flex flex-col items-center justify-center text-clay font-medium w-16 active:scale-95 transition-transform">
+        <span class="material-symbols-outlined text-[22px] mb-0.5" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+        <span class="text-[11px]">提词台</span>
+      </a>
+      <a href="#" class="nav-new-btn flex flex-col items-center justify-center text-ink-muted hover:text-ink w-16 active:scale-95 transition-transform">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">edit_square</span>
+        <span class="text-[11px]">新建</span>
+      </a>
+      <a href="#" class="nav-settings-btn flex flex-col items-center justify-center text-ink-muted hover:text-ink w-16 active:scale-95 transition-transform">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">tune</span>
+        <span class="text-[11px]">设置</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. 编辑器视口 (Editor View) -->
+  <!-- ========================================== -->
+  <div id="editor-view" class="view-section min-h-screen flex flex-col hidden pb-24 md:pb-12 pt-[60px] md:pt-[72px]">
+    <!-- Top Header (Mobile) -->
+    <header class="fixed top-0 left-0 w-full z-40 bg-paper-canvas/95 backdrop-blur-md md:hidden border-b border-paper-hairline">
+      <div class="flex justify-between items-center w-full px-4 h-[60px]">
+        <button id="btn-editor-back" class="p-2 -ml-1 text-ink-secondary hover:text-ink hover:bg-paper-recessed rounded-full flex items-center justify-center transition-colors" aria-label="返回提词台">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <span class="font-serif text-base font-semibold text-ink">编辑文稿</span>
+        <button id="btn-save-script-mobile" class="text-xs font-medium text-ink-secondary px-2.5 py-1 rounded-lg bg-paper-recessed">保存</button>
+      </div>
+    </header>
+
+    <!-- Top Header (Desktop) -->
+    <header class="hidden md:flex fixed top-0 left-0 w-full z-40 bg-paper-canvas/90 backdrop-blur-md border-b border-paper-hairline">
+      <div class="flex justify-between items-center w-full px-8 h-[72px] max-w-6xl mx-auto">
+        <div class="flex items-center gap-3">
+          <button id="btn-editor-back-desk" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-ink-secondary hover:text-ink hover:bg-paper-recessed transition-colors" title="返回提词台">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>返回提词台</span>
+          </button>
+          <div class="w-px h-4 bg-paper-strong"></div>
+          <span class="font-serif text-base font-medium text-ink">稿件编辑</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btn-save-script" class="bg-paper-surface hover:bg-paper-recessed text-ink-secondary border border-paper-hairline rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[16px]">check</span>
+            <span>保存</span>
+          </button>
+          <select id="editor-category" aria-label="文稿分类" class="bg-paper-surface border border-paper-hairline rounded-xl px-3 py-2 text-ink text-xs font-medium focus:outline-none focus:border-clay focus:ring-2 focus:ring-clay/15 cursor-pointer">
+            <option value="技术">技术</option>
+            <option value="营销">营销</option>
+            <option value="内部">内部</option>
+            <option value="未分类">未分类</option>
+          </select>
+          <button id="btn-start-prompter" class="bg-clay hover:bg-clay-hover active:scale-[0.98] text-white rounded-xl px-5 py-2 text-sm font-medium shadow-clay whitespace-nowrap flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+            <span>立即提词</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Editor Quick Bar -->
+    <div id="editor-toolbar" class="md:hidden flex justify-between items-center px-5 py-3 border-b border-paper-hairline bg-paper-canvas/80">
+      <select id="editor-category-mobile" aria-label="文稿分类" class="bg-paper-surface border border-paper-hairline rounded-xl px-3 py-1.5 text-ink text-xs font-medium focus:outline-none focus:border-clay">
+        <option value="技术">技术</option>
+        <option value="营销">营销</option>
+        <option value="内部">内部</option>
+        <option value="未分类">未分类</option>
+      </select>
+      <button id="btn-start-prompter-mobile" class="bg-clay hover:bg-clay-hover active:scale-[0.98] text-white rounded-xl px-4 py-1.5 text-xs font-medium shadow-clay flex items-center gap-1 transition-all">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+        <span>立即提词</span>
+      </button>
+    </div>
+
+    <!-- Distraction-Free Editorial Writing Canvas -->
+    <main class="flex-1 overflow-y-auto px-5 md:px-10 pt-8 md:pt-12 pb-32 relative scroll-smooth max-w-4xl mx-auto w-full">
+      <div class="bg-paper-surface border border-paper-hairline rounded-[24px] shadow-paper px-6 py-7 md:px-12 md:py-11">
+        <!-- Title Input -->
+        <input id="editor-title" aria-label="文稿标题" class="w-full bg-transparent border-none p-0 focus:ring-0 font-serif text-2xl md:text-[32px] font-medium text-ink placeholder:text-ink-faint focus:outline-none tracking-tight leading-snug" placeholder="为你的演说拟一个标题..." type="text" value="">
+
+        <!-- Subtle Hand-drawn Divider -->
+        <div class="my-5 flex items-center gap-3">
+          <svg class="w-full h-[6px] text-paper-hairline" viewBox="0 0 400 6" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M1 3.5C65 1.5 140 4.8 210 2.8C280 0.8 345 4.2 399 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Manuscript Textarea -->
+        <textarea id="script-editor" aria-label="文稿正文" class="w-full min-h-[52vh] bg-transparent border-none outline-none focus:ring-0 resize-none p-0 m-0 text-[17px] md:text-[18px] text-ink placeholder:text-ink-faint leading-[1.9] tracking-[0.01em]" placeholder="在这里写下或粘贴你的演讲稿。段落之间留出空行，提词阅读时会更加从容..."></textarea>
+      </div>
+    </main>
+
+    <!-- Floating Warm Paper Reading Metrics Pill (Desktop) -->
+    <div class="fixed bottom-7 left-0 w-full justify-center pointer-events-none z-30 px-5 hidden md:flex">
+      <div class="bg-paper-surface/95 backdrop-blur-md border border-paper-hairline rounded-full px-5 py-2 flex items-center gap-4 text-ink-secondary text-xs font-medium shadow-paper pointer-events-auto">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px] text-clay">schedule</span>
+          <span id="duration-display" class="tabular-nums">~0:00 分钟</span>
+        </div>
+        <div class="w-px h-3.5 bg-paper-hairline"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px] text-ink-muted">notes</span>
+          <span id="word-count-display" class="tabular-nums">0 字</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Word Count Pill -->
+    <div class="md:hidden fixed bottom-20 right-5 bg-paper-surface/95 backdrop-blur-md border border-paper-hairline rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-ink-secondary text-xs font-medium z-30 pointer-events-none shadow-paper">
+      <span id="word-count-display-mobile" class="tabular-nums">0 字</span>
+    </div>
+
+    <!-- BottomNavBar (Mobile Only) -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-5 py-2.5 bg-paper-canvas/95 backdrop-blur-md border-t border-paper-hairline pb-[calc(0.65rem+env(safe-area-inset-bottom))]">
+      <a href="#" class="nav-lib-btn flex flex-col items-center justify-center text-ink-muted w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">auto_stories</span>
+        <span class="text-[11px]">提词台</span>
+      </a>
+      <a href="#" class="nav-new-btn flex flex-col items-center justify-center text-clay font-medium w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5" style="font-variation-settings: 'FILL' 1;">edit_square</span>
+        <span class="text-[11px]">新建</span>
+      </a>
+      <a href="#" class="nav-settings-btn flex flex-col items-center justify-center text-ink-muted w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">tune</span>
+        <span class="text-[11px]">设置</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. 偏好设置视口 (Settings View) -->
+  <!-- ========================================== -->
+  <div id="settings-view" class="view-section min-h-screen flex flex-col hidden pb-24 md:pb-16 pt-[60px] md:pt-[72px]">
+    <!-- Top Header (Mobile) -->
+    <header class="bg-paper-canvas/95 backdrop-blur-md fixed top-0 left-0 w-full z-40 flex justify-between items-center px-5 h-[60px] md:hidden border-b border-paper-hairline">
+      <div class="flex items-center gap-2.5">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5C14.7 8.4 15.8 11.4 14 14C12.2 11.4 13.3 8.4 14 2.5Z" fill="#D97757"/>
+          <path d="M14 25.5C13.3 19.6 12.2 16.6 14 14C15.8 16.6 14.7 19.6 14 25.5Z" fill="#D97757"/>
+          <path d="M2.5 14C8.4 13.3 11.4 12.2 14 14C11.4 15.8 8.4 14.7 2.5 14Z" fill="#D97757"/>
+          <path d="M25.5 14C19.6 14.7 16.6 15.8 14 14C16.6 12.2 19.6 13.3 25.5 14Z" fill="#D97757"/>
+          <circle cx="14" cy="14" r="2.2" fill="#D97757"/>
+        </svg>
+        <span class="font-serif text-[18px] font-semibold text-ink">偏好设置</span>
+      </div>
+      <button class="nav-lib-btn text-clay text-xs font-medium flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span>返回</span>
+      </button>
+    </header>
+
+    <!-- Top Header (Desktop) -->
+    <header class="hidden md:flex fixed top-0 left-0 w-full z-40 bg-paper-canvas/90 backdrop-blur-md border-b border-paper-hairline">
+      <div class="flex justify-between items-center w-full px-8 h-[72px] max-w-6xl mx-auto">
+        <a href="#" class="nav-lib-btn spark-hover flex items-center gap-3 group">
+          <svg class="spark-glyph" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2C14.8 8.5 15.9 11.2 14 14C12.1 11.2 13.2 8.5 14 2Z" fill="#D97757"/>
+            <path d="M14 26C13.2 19.5 12.1 16.8 14 14C15.9 16.8 14.8 19.5 14 26Z" fill="#D97757"/>
+            <path d="M2 14C8.5 13.2 11.2 12.1 14 14C11.2 15.9 8.5 14.8 2 14Z" fill="#D97757"/>
+            <path d="M26 14C19.5 14.8 16.8 15.9 14 14C16.8 12.1 19.5 13.2 26 14Z" fill="#D97757"/>
+            <path d="M5.5 5.5C10.3 9.3 12.2 11.6 14 14C11.6 12.2 9.3 10.3 5.5 5.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.5 22.5C17.7 18.7 15.8 16.4 14 14C16.4 15.8 18.7 17.7 22.5 22.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M22.5 5.5C18.7 10.3 16.4 12.2 14 14C15.8 11.6 17.7 9.3 22.5 5.5Z" fill="#D97757" opacity="0.85"/>
+            <path d="M5.5 22.5C9.3 17.7 11.6 15.8 14 14C12.2 16.4 10.3 18.7 5.5 22.5Z" fill="#D97757" opacity="0.85"/>
+            <circle cx="14" cy="14" r="2.3" fill="#D97757"/>
+          </svg>
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif text-[21px] font-semibold text-ink tracking-tight">Flow 提词</span>
+            <span class="text-[11px] font-medium text-ink-muted tracking-wide">演说工作台</span>
+          </div>
+        </a>
+
+        <nav class="flex items-center p-1 bg-paper-recessed rounded-full border border-paper-hairline" aria-label="主导航">
+          <a href="#" class="nav-lib-btn px-4 py-1.5 rounded-full text-sm font-medium text-ink-secondary hover:text-ink flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[17px]">auto_stories</span>
+            <span>提词台</span>
+          </a>
+          <a href="#" class="nav-settings-btn px-4 py-1.5 rounded-full text-sm font-medium bg-paper-surface text-ink shadow-sm flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">tune</span>
+            <span>偏好设置</span>
+          </a>
+        </nav>
+
+        <button class="btn-create-script bg-ink hover:bg-[#33312E] active:scale-[0.98] text-paper-canvas text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">edit_square</span>
+          <span>新建文稿</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Settings Canvas -->
+    <main class="flex-grow w-full max-w-3xl mx-auto px-5 md:px-8 pt-8 md:pt-12 pb-24 md:pb-12">
+      <!-- Editorial Settings Header with Hand-Drawn Metronome Sketch -->
+      <header class="mb-9 flex items-center justify-between gap-6">
+        <div>
+          <h1 class="font-serif text-[28px] md:text-[32px] font-medium text-ink tracking-tight mb-1.5">演播室偏好</h1>
+          <p class="text-sm text-ink-secondary leading-relaxed">
+            定制你的默认阅读字号、滚动节奏与分类标签，所有更改自动即时同步。
+          </p>
+        </div>
+        <!-- Hand-drawn Metronome / Rhythm Editorial Art Tile (A+B Unified Style) -->
+        <img src="settings-rhythm.jpg" alt="手绘节拍器插画" class="hidden sm:block shrink-0 w-24 h-24 rounded-[18px] object-cover border border-paper-hairline/80 shadow-sm select-none">
+      </header>
+
+      <!-- Settings Bento Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Font Size Card -->
+        <div class="bg-paper-surface border border-paper-hairline rounded-[20px] p-6 flex flex-col gap-5 md:col-span-2 shadow-paper">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="font-serif text-lg font-medium text-ink">默认阅读字号</h2>
+              <p class="text-xs text-ink-secondary mt-1">设定进入提词器时的初始文字大小，播放中也可随时调节。</p>
+            </div>
+            <span class="font-mono text-sm font-semibold text-clay-deep bg-clay-tint px-3 py-1 rounded-full border border-clay-border tabular-nums" id="fontSizeDisplay">48px</span>
+          </div>
+          <div class="flex items-center gap-4 w-full">
+            <span class="font-serif text-ink-muted text-sm font-medium">A</span>
+            <input class="w-full cursor-pointer" id="fontSizeSlider" max="96" min="24" type="range" value="48" aria-label="默认字号">
+            <span class="font-serif text-ink-secondary text-2xl font-medium">A</span>
+          </div>
+
+          <!-- Warm Paper Preview Canvas -->
+          <div class="p-4 bg-paper-canvas border border-paper-hairline rounded-2xl overflow-hidden h-36 flex items-center justify-center relative preview-notebook-bg">
+            <div class="absolute inset-0 bg-gradient-to-b from-paper-canvas via-transparent to-paper-canvas pointer-events-none z-10"></div>
+            <p class="text-ink font-medium text-center transition-all duration-150 relative z-0" id="fontPreview" style="font-size: 48px; line-height: 1.25;">
+              从容开口，字字清晰。
+            </p>
+            <!-- Terracotta Reading Eye-Line -->
+            <div class="absolute left-4 right-4 top-1/2 border-t border-dashed border-clay/60 -translate-y-1/2 z-0 pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Scroll Speed Card -->
+        <div class="bg-paper-surface border border-paper-hairline rounded-[20px] p-6 flex flex-col gap-5 shadow-paper">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-clay text-[20px]">speed</span>
+              <h2 class="font-serif text-lg font-medium text-ink">基础语速</h2>
+            </div>
+            <span class="font-mono text-xs font-semibold text-ink bg-paper-recessed border border-paper-hairline py-1 px-2.5 rounded-full tabular-nums" id="speedDisplay">x1.0</span>
+          </div>
+          <div class="flex items-center gap-3.5 mt-auto pt-2">
+            <span class="text-xs text-ink-muted">慢</span>
+            <input class="w-full cursor-pointer" id="speedSlider" max="3" min="0.5" step="0.1" type="range" value="1.0" aria-label="基础语速">
+            <span class="text-xs text-ink-muted">快</span>
+          </div>
+        </div>
+
+        <!-- Countdown Timer Card -->
+        <div class="bg-paper-surface border border-paper-hairline rounded-[20px] p-6 flex flex-col gap-5 shadow-paper">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-clay text-[20px]">hourglass_top</span>
+            <h2 class="font-serif text-lg font-medium text-ink">开讲倒计时</h2>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mt-auto" id="countdown-btn-group">
+            <button data-value="0" class="countdown-btn py-2 rounded-xl bg-paper-recessed border border-transparent text-ink-secondary hover:text-ink transition-all text-center text-xs font-medium">关闭</button>
+            <button data-value="3" class="countdown-btn py-2 rounded-xl bg-clay-tint border border-clay text-clay-deep font-semibold text-center text-xs transition-all">3秒</button>
+            <button data-value="5" class="countdown-btn py-2 rounded-xl bg-paper-recessed border border-transparent text-ink-secondary hover:text-ink transition-all text-center text-xs font-medium">5秒</button>
+            <button data-value="10" class="countdown-btn py-2 rounded-xl bg-paper-recessed border border-transparent text-ink-secondary hover:text-ink transition-all text-center text-xs font-medium">10秒</button>
+          </div>
+        </div>
+
+        <!-- Toggles Card -->
+        <div class="bg-paper-surface border border-paper-hairline rounded-[20px] flex flex-col md:col-span-2 overflow-hidden shadow-paper divide-y divide-paper-hairline">
+          <!-- Alignment Toggle -->
+          <div class="p-6 flex justify-between items-center gap-4 hover:bg-paper-canvas/60 transition-colors">
+            <div>
+              <h3 class="text-[15px] font-medium text-ink">文本居中对齐</h3>
+              <p class="text-xs text-ink-secondary mt-1">提词滚动时保持文稿水平居中，贴合镜头视线中心。</p>
+            </div>
+            <div class="relative inline-block shrink-0 select-none">
+              <input checked class="toggle-checkbox absolute block w-6 h-6 rounded-full appearance-none cursor-pointer z-10 opacity-0" id="alignToggle" name="toggle" type="checkbox">
+              <label class="toggle-label" for="alignToggle"></label>
+            </div>
+          </div>
+
+          <!-- Mirror Mode Toggle -->
+          <div class="p-6 flex justify-between items-center gap-4 hover:bg-paper-canvas/60 transition-colors">
+            <div>
+              <h3 class="text-[15px] font-medium text-ink">默认镜像翻转</h3>
+              <p class="text-xs text-ink-secondary mt-1">开启文字水平镜像，适配专业分光镜硬件提词器。</p>
+            </div>
+            <div class="relative inline-block shrink-0 select-none">
+              <input class="toggle-checkbox absolute block w-6 h-6 rounded-full appearance-none cursor-pointer z-10 opacity-0" id="mirrorToggle" name="toggle" type="checkbox">
+              <label class="toggle-label" for="mirrorToggle"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Management Card -->
+        <div class="bg-paper-surface border border-paper-hairline rounded-[20px] p-6 flex flex-col gap-5 md:col-span-2 shadow-paper">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-lg font-medium text-ink">文稿分类</h2>
+              <p class="text-xs text-ink-secondary mt-1">用柔和的大地色系区分不同主题的演说文稿。</p>
+            </div>
+            <button id="btn-add-category" class="self-start sm:self-auto bg-ink hover:bg-[#33312E] text-paper-canvas text-xs font-medium px-4 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 transition-all">
+              <span class="material-symbols-outlined text-[16px]">add</span>
+              <span>新建分类</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2.5" id="settings-categories-list">
+            <!-- Loaded dynamically in app.js -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile Only) -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-5 py-2.5 bg-paper-canvas/95 backdrop-blur-md border-t border-paper-hairline pb-[calc(0.65rem+env(safe-area-inset-bottom))]">
+      <a href="#" class="nav-lib-btn flex flex-col items-center justify-center text-ink-muted w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">auto_stories</span>
+        <span class="text-[11px]">提词台</span>
+      </a>
+      <a href="#" class="nav-new-btn flex flex-col items-center justify-center text-ink-muted w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5">edit_square</span>
+        <span class="text-[11px]">新建</span>
+      </a>
+      <a href="#" class="nav-settings-btn flex flex-col items-center justify-center text-clay font-medium w-16">
+        <span class="material-symbols-outlined text-[22px] mb-0.5" style="font-variation-settings: 'FILL' 1;">tune</span>
+        <span class="text-[11px]">设置</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 4. 提词播放器视口 (Warm Obsidian Prompter) -->
+  <!-- ========================================== -->
+  <div id="prompter-view" class="view-section fixed inset-0 z-50 bg-obsidian text-obsidian-text overflow-hidden flex flex-col hidden select-none">
+    <!-- Countdown Screen Overlay -->
+    <div id="prompter-countdown" class="fixed inset-0 z-55 bg-obsidian/95 flex flex-col items-center justify-center hidden">
+      <span id="countdown-number" class="font-serif text-clay font-medium select-none text-[140px] md:text-[210px] transition-all duration-300 scale-50 opacity-0 leading-none">3</span>
+      <span class="text-xs tracking-[0.2em] uppercase text-ink-muted mt-4">准备开讲</span>
+    </div>
+
+    <!-- Warm Terracotta Eye Guide Visual Area -->
+    <div id="prompter-eye-guide" class="absolute left-0 right-0 top-[35%] h-24 border-t border-b border-clay/40 bg-clay/[0.06] pointer-events-none z-20 flex items-center justify-between px-4 md:px-8 transition-all duration-150">
+      <span class="material-symbols-outlined text-clay/80 text-3xl md:text-4xl">chevron_right</span>
+      <span class="material-symbols-outlined text-clay/80 text-3xl md:text-4xl">chevron_left</span>
+    </div>
+
+    <!-- Prompter Scroll Canvas -->
+    <div id="prompter-scroll-container" class="flex-1 overflow-y-hidden px-7 md:px-24 py-[45vh] no-scrollbar">
+      <div id="prompter-text" class="max-w-4xl mx-auto leading-relaxed select-none transition-all duration-150 break-words whitespace-pre-wrap font-medium text-obsidian-text" style="font-size: 48px;">
+        <!-- Text injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Floating Warm Charcoal Control Bar -->
+    <div id="prompter-controls" class="absolute bottom-8 left-1/2 -translate-x-1/2 bg-[#1F1E1C]/95 backdrop-blur-xl border border-[#383530] rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center gap-2.5 sm:gap-5 shadow-2xl z-30 transition-all duration-300 max-w-[95vw] w-max">
+      <!-- Back / Exit -->
+      <button id="btn-prompter-exit" class="text-[#A8A298] hover:text-obsidian-text transition-colors flex items-center justify-center p-2 rounded-full hover:bg-white/5 active:scale-95" title="退出并返回 (Esc)">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+
+      <div class="w-px h-5 bg-obsidian-border"></div>
+
+      <!-- Font size trigger & Popover -->
+      <div class="relative">
+        <button id="btn-prompter-font-select" class="text-[#C8C2B8] hover:text-obsidian-text transition-colors flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-white/5 active:scale-95 text-sm font-medium" title="选择字号">
+          <span class="material-symbols-outlined text-[19px]">format_size</span>
+          <span id="prompter-font-display" class="font-mono text-xs tabular-nums">48px</span>
+          <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
+        </button>
+
+        <!-- Font Size Popover -->
+        <div id="prompter-font-popover" class="absolute bottom-16 left-1/2 -translate-x-1/2 bg-[#1F1E1C] border border-[#3B3833] rounded-2xl p-4 shadow-2xl z-40 hidden w-64 select-none">
+          <div class="text-xs text-[#A8A298] mb-3 font-medium text-center">选择阅读字号</div>
+          <div class="grid grid-cols-4 gap-2" id="prompter-font-size-grid">
+            <!-- Populated dynamically in app.js -->
+          </div>
+        </div>
+      </div>
+
+      <div class="w-px h-5 bg-obsidian-border"></div>
+
+      <!-- Speed Control -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-prompter-speed-dec" class="text-[#A8A298] hover:text-obsidian-text transition-colors flex items-center justify-center p-1.5 rounded-full hover:bg-white/5 active:scale-95" title="减缓语速 (Down)">
+          <span class="material-symbols-outlined text-[19px]">remove</span>
+        </button>
+        <span id="prompter-speed-display" class="font-mono text-xs text-obsidian-text min-w-[38px] text-center font-medium tabular-nums">x1.0</span>
+        <button id="btn-prompter-speed-inc" class="text-[#A8A298] hover:text-obsidian-text transition-colors flex items-center justify-center p-1.5 rounded-full hover:bg-white/5 active:scale-95" title="加快语速 (Up)">
+          <span class="material-symbols-outlined text-[19px]">add</span>
+        </button>
+      </div>
+
+      <!-- Secondary controls (Tablet/Desktop) -->
+      <div class="hidden sm:flex items-center gap-2.5">
+        <div class="w-px h-5 bg-obsidian-border"></div>
+
+        <button id="btn-prompter-mirror" class="text-[#A8A298] hover:text-obsidian-text transition-colors flex items-center justify-center p-2 rounded-full hover:bg-white/5 active:scale-95" title="水平镜像翻转 (M)">
+          <span class="material-symbols-outlined text-[20px]">flip</span>
+        </button>
+
+        <button id="btn-prompter-align" class="text-[#A8A298] hover:text-obsidian-text transition-colors flex items-center justify-center p-2 rounded-full hover:bg-white/5 active:scale-95" title="居中对齐">
+          <span class="material-symbols-outlined text-[20px]">format_align_center</span>
+        </button>
+      </div>
+
+      <div class="w-px h-5 bg-obsidian-border"></div>
+
+      <!-- Play / Pause (Terracotta circle, strictly fitted inside pill) -->
+      <button id="btn-prompter-play" class="bg-clay hover:bg-clay-hover text-white flex items-center justify-center w-10 h-10 rounded-full shadow-md active:scale-95 transition-all shrink-0" title="播放 / 暂停 (Space)">
+        <span id="prompter-play-icon" class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 分类编辑弹窗 (Category Edit Modal) -->
+  <!-- ========================================== -->
+  <div id="category-modal" class="fixed inset-0 z-55 flex items-center justify-center hidden">
+    <div class="absolute inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity duration-200" id="category-modal-backdrop"></div>
+
+    <div class="relative bg-paper-surface border border-paper-hairline rounded-[24px] w-full max-w-md p-6 mx-4 shadow-float z-10 transition-all duration-200 transform scale-95 opacity-0 flex flex-col gap-5" id="category-modal-content">
+      <div class="flex justify-between items-center">
+        <h3 id="category-modal-title" class="font-serif text-xl font-medium text-ink">新建分类</h3>
+        <button id="btn-close-category-modal" class="text-ink-muted hover:text-ink p-1.5 rounded-full hover:bg-paper-recessed flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs text-ink-secondary font-medium" for="category-name-input">分类名称</label>
+        <input type="text" id="category-name-input" class="w-full bg-paper-canvas border border-paper-hairline rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-clay focus:ring-2 focus:ring-clay/15 transition-all" placeholder="例如：播客、发布会、技术分享">
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs text-ink-secondary font-medium">选择大地色系</label>
+        <div class="grid grid-cols-7 gap-2.5 mt-1" id="category-color-selector">
+          <button data-theme="orange" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#D97757] hover:scale-105 active:scale-95 transition-transform" title="陶土色"></button>
+          <button data-theme="blue" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#52738A] hover:scale-105 active:scale-95 transition-transform" title="青黛色"></button>
+          <button data-theme="cyan" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#4A7D70] hover:scale-105 active:scale-95 transition-transform" title="松石青"></button>
+          <button data-theme="green" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#637B54] hover:scale-105 active:scale-95 transition-transform" title="苔藓绿"></button>
+          <button data-theme="purple" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#856785] hover:scale-105 active:scale-95 transition-transform" title="暮梅紫"></button>
+          <button data-theme="rose" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#B85C54] hover:scale-105 active:scale-95 transition-transform" title="朱砂红"></button>
+          <button data-theme="gray" class="color-dot-btn w-9 h-9 rounded-full border-2 border-transparent bg-[#8A8378] hover:scale-105 active:scale-95 transition-transform" title="宣纸灰"></button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 mt-2">
+        <button id="btn-cancel-category-modal" class="px-4 py-2 rounded-xl border border-paper-hairline text-ink-secondary hover:bg-paper-recessed text-sm font-medium transition-colors">取消</button>
+        <button id="btn-save-category-modal" class="px-5 py-2 rounded-xl bg-clay hover:bg-clay-hover text-white text-sm font-medium transition-colors shadow-sm">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cache Invalidation & Application Script -->
+  <script>
+    if ('caches' in window) {
+      caches.keys().then(keys => {
+        keys.forEach(k => {
+          if (k !== 'flow-claude-v6') {
+            caches.delete(k);
+          }
+        });
+      });
+    }
+  </script>
+  <script src="app.js?v=3.3.0"></script>
+</body>
+</html>
